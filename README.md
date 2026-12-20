@@ -13,3 +13,7 @@ Windows-Desktop-App (**C# / WPF, .NET 8, x64**, ohne externe NuGet-Abhängigkeit
 
 ## Starten
 Starte `VeriMarkManager.exe` (fordert automatisch Administratorrechte per UAC an, da der Treiber direkten Zugriff nur für Administratoren erlaubt).
+
+## Offizieller Treiber-Download (Hersteller)
+- [Kensington VeriMark Setup & Treiber-Download](https://www.kensington.com/software/verimark-setup/) — offizielles Portal von Kensington für die **VeriMark IT Fingerprint Key**-Treiber (`USB\VID_047D&PID_8054`, Paket `kensington-123` / `v6.0.25.1123`).
+- In der Regel wird der Treiber auch automatisch über Windows Update (bzw. *Optionale Updates → Synaptics Incorporated – Biometric*) installiert.
