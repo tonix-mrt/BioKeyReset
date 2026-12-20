@@ -11,7 +11,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>BioKeyReset</AssemblyName>
     <RootNamespace>BioKeyReset</RootNamespace>
-    <Version>1.1.1</Version>
+    <Version>1.2.0</Version>
     <Product>BioKey Reset</Product>
     <Description>Verwaltungs- und Reset-Tool für den Kensington VeriMark IT USB-Fingerprint-Reader</Description>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
