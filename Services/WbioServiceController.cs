@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using VeriMarkManager.Native;
+using BioKeyReset.Native;
 
-namespace VeriMarkManager.Services;
+namespace BioKeyReset.Services;
 
 public sealed class WbioServiceController
 {

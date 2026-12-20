@@ -1,4 +1,4 @@
-# VeriMark Manager
+# BioKey Reset
 
 Windows-Desktop-App (**C# / WPF, .NET 8, x64**, ohne externe NuGet-Abhängigkeiten) zur Diagnose, Verwaltung und zum sicheren Flash-Reset des **Kensington VeriMark IT Fingerprint Key** (`USB\VID_047D&PID_8054`, Treiberpaket `kensington-123`).
 
@@ -12,7 +12,7 @@ Windows-Desktop-App (**C# / WPF, .NET 8, x64**, ohne externe NuGet-Abhängigkeit
 - **Diagnose-Protokoll**: Live-Ausgabe aller IOCTL-HEX-Antworten mit Kopieren & Leeren
 
 ## Starten
-Starte `VeriMarkManager.exe` (fordert automatisch Administratorrechte per UAC an, da der Treiber direkten Zugriff nur für Administratoren erlaubt).
+Starte `BioKeyReset.exe` (fordert automatisch Administratorrechte per UAC an, da der Treiber direkten Zugriff nur für Administratoren erlaubt).
 
 ## Offizieller Treiber-Download (Hersteller)
 - [Kensington VeriMark Setup & Treiber-Download](https://www.kensington.com/software/verimark-setup/) — offizielles Portal von Kensington für die **VeriMark IT Fingerprint Key**-Treiber (`USB\VID_047D&PID_8054`, Paket `kensington-123` / `v6.0.25.1123`).
@@ -25,3 +25,6 @@ Starte `VeriMarkManager.exe` (fordert automatisch Administratorrechte per UAC an
 
 ## Lizenz
 Dieses Projekt steht unter der [MIT-Lizenz](LICENSE).
+
+## Marken- & Haftungshinweis
+**BioKey Reset** ist ein unabhängiges Open-Source-Projekt und steht in **keiner Verbindung** zu Kensington, ACCO Brands oder Synaptics und wird von diesen weder unterstützt noch gesponsert. Alle genannten Markennamen (z. B. *Kensington*, *VeriMark*, *Synaptics*) gehören ihren jeweiligen Rechteinhabern und werden ausschließlich zur Beschreibung der Hardware-Kompatibilität (`USB\VID_047D&PID_8054`) genannt.

@@ -1,10 +1,10 @@
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
-using VeriMarkManager.Models;
-using VeriMarkManager.Native;
+using BioKeyReset.Models;
+using BioKeyReset.Native;
 
-namespace VeriMarkManager.Services;
+namespace BioKeyReset.Services;
 
 public sealed class WinBioService
 {

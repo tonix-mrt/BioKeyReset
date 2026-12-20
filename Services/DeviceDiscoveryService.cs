@@ -1,10 +1,10 @@
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
-using VeriMarkManager.Models;
-using VeriMarkManager.Native;
+using BioKeyReset.Models;
+using BioKeyReset.Native;
 
-namespace VeriMarkManager.Services;
+namespace BioKeyReset.Services;
 
 public sealed class DeviceDiscoveryService
 {

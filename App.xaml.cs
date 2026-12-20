@@ -1,9 +1,9 @@
 using System.Runtime.InteropServices;
 using System.Windows;
-using VeriMarkManager.Diagnostics;
-using VeriMarkManager.Services;
+using BioKeyReset.Diagnostics;
+using BioKeyReset.Services;
 
-namespace VeriMarkManager;
+namespace BioKeyReset;
 
 public partial class App : Application
 {

@@ -1,6 +1,6 @@
-using VeriMarkManager.Native;
+using BioKeyReset.Native;
 
-namespace VeriMarkManager.Services;
+namespace BioKeyReset.Services;
 
 /// <summary>
 /// Aus dem installierten Treiber synaWudfBioUsb123.dll / synaFpAdapter123.dll (v6.0.25.1123)

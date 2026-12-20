@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace VeriMarkManager.Native;
+namespace BioKeyReset.Native;
 
 public static class Kernel32Native
 {

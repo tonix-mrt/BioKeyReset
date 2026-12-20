@@ -1,11 +1,11 @@
 using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text;
-using VeriMarkManager.Models;
-using VeriMarkManager.Native;
-using VeriMarkManager.Services;
+using BioKeyReset.Models;
+using BioKeyReset.Native;
+using BioKeyReset.Services;
 
-namespace VeriMarkManager.Diagnostics;
+namespace BioKeyReset.Diagnostics;
 
 public static class SelfTestRunner
 {

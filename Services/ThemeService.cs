@@ -5,7 +5,7 @@ using System.Windows;
 using System.Windows.Interop;
 using Microsoft.Win32;
 
-namespace VeriMarkManager.Services;
+namespace BioKeyReset.Services;
 
 public enum AppThemeMode
 {
@@ -28,7 +28,7 @@ public static class ThemeService
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 
     private static readonly string SettingsDir =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VeriMarkManager");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BioKeyReset");
 
     private static readonly string SettingsFile = Path.Combine(SettingsDir, "settings.json");
 

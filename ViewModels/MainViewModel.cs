@@ -8,10 +8,10 @@ using System.Text;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
-using VeriMarkManager.Models;
-using VeriMarkManager.Services;
+using BioKeyReset.Models;
+using BioKeyReset.Services;
 
-namespace VeriMarkManager.ViewModels;
+namespace BioKeyReset.ViewModels;
 
 public sealed class RelayCommand : ICommand
 {
@@ -322,8 +322,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         NavigateCommand = new RelayCommand(p => { if (p is string page) ActivePage = page; });
 
         Log(LogLevel.Info, IsAdmin
-            ? $"VeriMark Manager v{AppVersion} gestartet (Administratorrechte aktiv)."
-            : $"WARNUNG: VeriMark Manager v{AppVersion} läuft ohne Administratorrechte – direkte Treiber-IOCTLs sind gesperrt.");
+            ? $"BioKey Reset v{AppVersion} gestartet (Administratorrechte aktiv)."
+            : $"WARNUNG: BioKey Reset v{AppVersion} läuft ohne Administratorrechte – direkte Treiber-IOCTLs sind gesperrt.");
     }
 
     public async Task RefreshAllAsync(bool includeChipQuery)

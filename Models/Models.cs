@@ -1,4 +1,4 @@
-namespace VeriMarkManager.Models;
+namespace BioKeyReset.Models;
 
 public enum LogLevel
 {

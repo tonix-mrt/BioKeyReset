@@ -43,11 +43,11 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Calculate & update version in VeriMarkManager.csproj
+      - name: Calculate & update version in BioKeyReset.csproj
         id: calc
         shell: pwsh
         run: |
-          $csprojPath = "VeriMarkManager.csproj"
+          $csprojPath = "BioKeyReset.csproj"
           $content = Get-Content -Path $csprojPath -Raw
           if ($content -notmatch '<Version>(\d+\.\d+\.\d+)</Version>') {
             throw "Konnte <Version> in $csprojPath nicht finden."
@@ -86,9 +86,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add VeriMarkManager.csproj
+          git add BioKeyReset.csproj
           git commit -m "chore(release): ${{ steps.calc.outputs.new_tag }}"
-          git tag -a "${{ steps.calc.outputs.new_tag }}" -m "VeriMark Manager ${{ steps.calc.outputs.new_tag }}"
+          git tag -a "${{ steps.calc.outputs.new_tag }}" -m "BioKey Reset ${{ steps.calc.outputs.new_tag }}"
           git push origin main
           git push origin "${{ steps.calc.outputs.new_tag }}"
 
@@ -116,7 +116,7 @@ jobs:
             $version = $tag.TrimStart('v')
             $isRelease = "true"
           } else {
-            $content = Get-Content -Path "VeriMarkManager.csproj" -Raw
+            $content = Get-Content -Path "BioKeyReset.csproj" -Raw
             if ($content -match '<Version>(\d+\.\d+\.\d+)</Version>') {
               $version = $Matches[1]
             } else {
@@ -138,7 +138,7 @@ jobs:
 
       - name: Build (Release x64)
         run: >
-          dotnet build VeriMarkManager.csproj
+          dotnet build BioKeyReset.csproj
           -c Release -p:Platform=x64 --nologo
           -p:Version=${{ steps.ver.outputs.version }}
           -p:AssemblyVersion=${{ steps.ver.outputs.version }}.0
@@ -146,17 +146,17 @@ jobs:
           -p:InformationalVersion=${{ steps.ver.outputs.version }}
 
       - name: Run self-tests
-        run: dotnet bin/x64/Release/net8.0-windows/VeriMarkManager.dll --self-test
+        run: dotnet bin/x64/Release/net8.0-windows/BioKeyReset.dll --self-test
 
       - name: Stage build output
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           $files = @(
-            "bin/x64/Release/net8.0-windows/VeriMarkManager.exe",
-            "bin/x64/Release/net8.0-windows/VeriMarkManager.dll",
-            "bin/x64/Release/net8.0-windows/VeriMarkManager.runtimeconfig.json",
-            "bin/x64/Release/net8.0-windows/VeriMarkManager.deps.json"
+            "bin/x64/Release/net8.0-windows/BioKeyReset.exe",
+            "bin/x64/Release/net8.0-windows/BioKeyReset.dll",
+            "bin/x64/Release/net8.0-windows/BioKeyReset.runtimeconfig.json",
+            "bin/x64/Release/net8.0-windows/BioKeyReset.deps.json"
           )
           Copy-Item -Path $files -Destination dist
 
@@ -164,7 +164,7 @@ jobs:
         id: upload-unsigned-artifact
         uses: actions/upload-artifact@v6
         with:
-          name: VeriMarkManager-${{ steps.ver.outputs.tag }}-win-x64-unsigned
+          name: BioKeyReset-${{ steps.ver.outputs.tag }}-win-x64-unsigned
           path: dist/
 
       # Optional: Sobald das Projekt von der SignPath Foundation angenommen wurde,
@@ -176,7 +176,7 @@ jobs:
       #   with:
       #     api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
       #     organization-id: '<YOUR-SIGNPATH-ORG-ID>'
-      #     project-slug: 'VeriMarkManager'
+      #     project-slug: 'BioKeyReset'
       #     signing-policy-slug: 'release-signing'
       #     github-artifact-id: ${{ steps.upload-unsigned-artifact.outputs.artifact-id }}
       #     wait-for-completion: true
@@ -187,7 +187,7 @@ jobs:
         shell: pwsh
         run: |
           $tag = "${{ steps.ver.outputs.tag }}"
-          $zipName = "VeriMarkManager-$tag-win-x64.zip"
+          $zipName = "BioKeyReset-$tag-win-x64.zip"
           Compress-Archive -Path "dist/*" -DestinationPath $zipName -Force
           $hash = (Get-FileHash -Path $zipName -Algorithm SHA256).Hash.ToLower()
           "$hash  $zipName" | Out-File -FilePath "SHA256SUMS.txt" -Encoding ascii
@@ -197,8 +197,8 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
-          name: VeriMark Manager ${{ steps.ver.outputs.tag }}
+          name: BioKey Reset ${{ steps.ver.outputs.tag }}
           files: |
-            VeriMarkManager-${{ steps.ver.outputs.tag }}-win-x64.zip
+            BioKeyReset-${{ steps.ver.outputs.tag }}-win-x64.zip
             SHA256SUMS.txt
           generate_release_notes: true

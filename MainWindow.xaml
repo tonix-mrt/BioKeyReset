@@ -1,7 +1,7 @@
-<Window x:Class="VeriMarkManager.MainWindow"
+<Window x:Class="BioKeyReset.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="VeriMark Manager — Kensington VeriMark IT"
+        Title="BioKey Reset — USB-Fingerprint-Reader-Tool"
         Width="940" Height="650" MinWidth="780" MinHeight="540"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BgBrush}"
@@ -27,13 +27,13 @@
                 <!-- App Identity -->
                 <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="8,2,8,20">
                     <Border Width="30" Height="30" CornerRadius="7" Background="{DynamicResource AccentBrush}" Margin="0,0,10,0">
-                        <TextBlock Text="VM" Foreground="{DynamicResource AccentTextBrush}" FontWeight="Bold" FontSize="12"
+                        <TextBlock Text="BK" Foreground="{DynamicResource AccentTextBrush}" FontWeight="Bold" FontSize="12"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="VeriMark" FontSize="13.5" FontWeight="SemiBold"
+                        <TextBlock Text="BioKey" FontSize="13.5" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimaryBrush}" />
-                        <TextBlock Text="Manager" FontSize="11.5"
+                        <TextBlock Text="Reset" FontSize="11.5"
                                    Foreground="{DynamicResource TextSecondaryBrush}" />
                     </StackPanel>
                 </StackPanel>
@@ -427,7 +427,7 @@
                 <StackPanel MaxWidth="760">
                     <TextBlock Text="Einstellungen" FontSize="22" FontWeight="SemiBold"
                                Foreground="{DynamicResource TextPrimaryBrush}" />
-                    <TextBlock Text="Erscheinungsbild, Startverhalten und Informationen zu VeriMark Manager"
+                    <TextBlock Text="Erscheinungsbild, Startverhalten und Informationen zu BioKey Reset"
                                FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,18" />
 
                     <Border Style="{StaticResource Card}" Padding="0" Margin="0,0,0,14">
@@ -509,7 +509,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="VeriMark Manager" FontSize="13.5" FontWeight="SemiBold"
+                                <TextBlock Text="BioKey Reset" FontSize="13.5" FontWeight="SemiBold"
                                            Foreground="{DynamicResource TextPrimaryBrush}" />
                                 <TextBlock Text="Native WPF-App (.NET 8, x64) ohne externe Abhängigkeiten"
                                            FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" />

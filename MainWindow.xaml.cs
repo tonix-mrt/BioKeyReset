@@ -1,10 +1,10 @@
 using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Threading;
-using VeriMarkManager.Services;
-using VeriMarkManager.ViewModels;
+using BioKeyReset.Services;
+using BioKeyReset.ViewModels;
 
-namespace VeriMarkManager;
+namespace BioKeyReset;
 
 public partial class MainWindow : Window
 {
