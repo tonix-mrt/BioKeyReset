@@ -11,7 +11,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>VeriMarkManager</AssemblyName>
     <RootNamespace>VeriMarkManager</RootNamespace>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <Product>VeriMark Manager</Product>
     <Description>Verwaltungs- und Reset-Tool für den Kensington VeriMark IT USB-Fingerprint-Reader</Description>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
