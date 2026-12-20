@@ -7,17 +7,129 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Automatischer Versionssprung (nur bei manuellem Release)'
+        required: true
+        type: choice
+        default: 'patch'
+        options:
+          - 'patch'
+          - 'minor'
+          - 'major'
+          - 'none (nur bauen)'
+      custom_version:
+        description: 'Optionale feste Version (z. B. 1.2.0 – überschreibt bump)'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: write
 
 jobs:
+  # Optionaler manueller Release-Job: erhöht <Version> in .csproj, committet, taggt und pusht
+  bump-version:
+    if: github.event_name == 'workflow_dispatch' && inputs.bump != 'none (nur bauen)'
+    runs-on: ubuntu-latest
+    outputs:
+      new_version: ${{ steps.calc.outputs.new_version }}
+      new_tag: ${{ steps.calc.outputs.new_tag }}
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Calculate & update version in VeriMarkManager.csproj
+        id: calc
+        shell: pwsh
+        run: |
+          $csprojPath = "VeriMarkManager.csproj"
+          $content = Get-Content -Path $csprojPath -Raw
+          if ($content -notmatch '<Version>(\d+\.\d+\.\d+)</Version>') {
+            throw "Konnte <Version> in $csprojPath nicht finden."
+          }
+          $current = $Matches[1]
+          $parts = $current.Split('.')
+          $major = [int]$parts[0]
+          $minor = [int]$parts[1]
+          $patch = [int]$parts[2]
+
+          $custom = "${{ inputs.custom_version }}".Trim().TrimStart('v')
+          if ($custom -ne '') {
+            if ($custom -notmatch '^\d+\.\d+\.\d+$') {
+              throw "Ungültige Version '$custom'. Erwartet: X.Y.Z (z. B. 1.2.0)."
+            }
+            $next = $custom
+          } else {
+            switch ("${{ inputs.bump }}") {
+              'major' { $major++; $minor = 0; $patch = 0 }
+              'minor' { $minor++; $patch = 0 }
+              'patch' { $patch++ }
+            }
+            $next = "$major.$minor.$patch"
+          }
+
+          $tag = "v$next"
+          Write-Host "Version: $current -> $next ($tag)"
+
+          $updated = $content -replace '<Version>\d+\.\d+\.\d+</Version>', "<Version>$next</Version>"
+          Set-Content -Path $csprojPath -Value $updated -NoNewline
+
+          "new_version=$next" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "new_tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Commit version bump and push tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add VeriMarkManager.csproj
+          git commit -m "chore(release): ${{ steps.calc.outputs.new_tag }}"
+          git tag -a "${{ steps.calc.outputs.new_tag }}" -m "VeriMark Manager ${{ steps.calc.outputs.new_tag }}"
+          git push origin main
+          git push origin "${{ steps.calc.outputs.new_tag }}"
+
   build:
+    needs: [ bump-version ]
+    if: always() && (needs.bump-version.result == 'success' || needs.bump-version.result == 'skipped')
     runs-on: windows-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.bump-version.outputs.new_tag || github.ref }}
+
+      - name: Resolve build version
+        id: ver
+        shell: pwsh
+        run: |
+          $tag = "${{ needs.bump-version.outputs.new_tag }}"
+          if ($tag -eq '' -and "${{ github.ref }}".StartsWith("refs/tags/v")) {
+            $tag = "${{ github.ref_name }}"
+          }
+
+          if ($tag -ne '') {
+            $version = $tag.TrimStart('v')
+            $isRelease = "true"
+          } else {
+            $content = Get-Content -Path "VeriMarkManager.csproj" -Raw
+            if ($content -match '<Version>(\d+\.\d+\.\d+)</Version>') {
+              $version = $Matches[1]
+            } else {
+              $version = "0.0.0"
+            }
+            $tag = "v$version"
+            $isRelease = "false"
+          }
+
+          Write-Host "Build-Version: $version (Tag: $tag, Release: $isRelease)"
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "is_release=$isRelease" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
       - name: Setup .NET 8 SDK
         uses: actions/setup-dotnet@v4
@@ -25,7 +137,13 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Build (Release x64)
-        run: dotnet build VeriMarkManager.csproj -c Release -p:Platform=x64 --nologo
+        run: >
+          dotnet build VeriMarkManager.csproj
+          -c Release -p:Platform=x64 --nologo
+          -p:Version=${{ steps.ver.outputs.version }}
+          -p:AssemblyVersion=${{ steps.ver.outputs.version }}.0
+          -p:FileVersion=${{ steps.ver.outputs.version }}.0
+          -p:InformationalVersion=${{ steps.ver.outputs.version }}
 
       - name: Run self-tests
         run: dotnet bin/x64/Release/net8.0-windows/VeriMarkManager.dll --self-test
@@ -46,14 +164,14 @@ jobs:
         id: upload-unsigned-artifact
         uses: actions/upload-artifact@v4
         with:
-          name: VeriMarkManager-win-x64-unsigned
+          name: VeriMarkManager-${{ steps.ver.outputs.tag }}-win-x64-unsigned
           path: dist/
 
       # Optional: Sobald das Projekt von der SignPath Foundation angenommen wurde,
       # diesen Block einkommentieren und SIGNPATH_API_TOKEN als Repository-Secret setzen.
       #
       # - name: Sign artifacts via SignPath
-      #   if: startsWith(github.ref, 'refs/tags/v')
+      #   if: steps.ver.outputs.is_release == 'true'
       #   uses: signpath/github-action-submit-signing-request@v3
       #   with:
       #     api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -65,20 +183,22 @@ jobs:
       #     output-artifact-directory: './signed-output'
 
       - name: Package release ZIP and SHA256SUMS
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.ver.outputs.is_release == 'true'
         shell: pwsh
         run: |
-          $tag = "${{ github.ref_name }}"
+          $tag = "${{ steps.ver.outputs.tag }}"
           $zipName = "VeriMarkManager-$tag-win-x64.zip"
           Compress-Archive -Path "dist/*" -DestinationPath $zipName -Force
           $hash = (Get-FileHash -Path $zipName -Algorithm SHA256).Hash.ToLower()
           "$hash  $zipName" | Out-File -FilePath "SHA256SUMS.txt" -Encoding ascii
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.ver.outputs.is_release == 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: VeriMark Manager ${{ steps.ver.outputs.tag }}
           files: |
-            VeriMarkManager-${{ github.ref_name }}-win-x64.zip
+            VeriMarkManager-${{ steps.ver.outputs.tag }}-win-x64.zip
             SHA256SUMS.txt
           generate_release_notes: true

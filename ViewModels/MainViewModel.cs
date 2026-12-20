@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Security.Principal;
 using System.Text;
@@ -129,7 +130,13 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
-    public string AppVersion => "1.1.0";
+    public string AppVersion { get; } = ResolveAppVersion();
+
+    private static string ResolveAppVersion()
+    {
+        var v = Assembly.GetExecutingAssembly().GetName().Version;
+        return v is not null ? $"{v.Major}.{v.Minor}.{v.Build}" : "1.1.0";
+    }
 
     public ObservableCollection<BiometricDeviceInfo> Devices { get; } = new();
     public ObservableCollection<EnrolledFingerItem> EnrolledFingers { get; } = new();
@@ -315,8 +322,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         NavigateCommand = new RelayCommand(p => { if (p is string page) ActivePage = page; });
 
         Log(LogLevel.Info, IsAdmin
-            ? "VeriMark Manager v1.1.0 gestartet (Administratorrechte aktiv)."
-            : "WARNUNG: App läuft ohne Administratorrechte – direkte Treiber-IOCTLs sind gesperrt.");
+            ? $"VeriMark Manager v{AppVersion} gestartet (Administratorrechte aktiv)."
+            : $"WARNUNG: VeriMark Manager v{AppVersion} läuft ohne Administratorrechte – direkte Treiber-IOCTLs sind gesperrt.");
     }
 
     public async Task RefreshAllAsync(bool includeChipQuery)
