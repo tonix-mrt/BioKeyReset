@@ -1,0 +1,84 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build (Release x64)
+        run: dotnet build VeriMarkManager.csproj -c Release -p:Platform=x64 --nologo
+
+      - name: Run self-tests
+        run: dotnet bin/x64/Release/net8.0-windows/VeriMarkManager.dll --self-test
+
+      - name: Stage build output
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $files = @(
+            "bin/x64/Release/net8.0-windows/VeriMarkManager.exe",
+            "bin/x64/Release/net8.0-windows/VeriMarkManager.dll",
+            "bin/x64/Release/net8.0-windows/VeriMarkManager.runtimeconfig.json",
+            "bin/x64/Release/net8.0-windows/VeriMarkManager.deps.json"
+          )
+          Copy-Item -Path $files -Destination dist
+
+      - name: Upload unsigned artifact
+        id: upload-unsigned-artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VeriMarkManager-win-x64-unsigned
+          path: dist/
+
+      # Optional: Sobald das Projekt von der SignPath Foundation angenommen wurde,
+      # diesen Block einkommentieren und SIGNPATH_API_TOKEN als Repository-Secret setzen.
+      #
+      # - name: Sign artifacts via SignPath
+      #   if: startsWith(github.ref, 'refs/tags/v')
+      #   uses: signpath/github-action-submit-signing-request@v3
+      #   with:
+      #     api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+      #     organization-id: '<YOUR-SIGNPATH-ORG-ID>'
+      #     project-slug: 'VeriMarkManager'
+      #     signing-policy-slug: 'release-signing'
+      #     github-artifact-id: ${{ steps.upload-unsigned-artifact.outputs.artifact-id }}
+      #     wait-for-completion: true
+      #     output-artifact-directory: './signed-output'
+
+      - name: Package release ZIP and SHA256SUMS
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $zipName = "VeriMarkManager-$tag-win-x64.zip"
+          Compress-Archive -Path "dist/*" -DestinationPath $zipName -Force
+          $hash = (Get-FileHash -Path $zipName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $zipName" | Out-File -FilePath "SHA256SUMS.txt" -Encoding ascii
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            VeriMarkManager-${{ github.ref_name }}-win-x64.zip
+            SHA256SUMS.txt
+          generate_release_notes: true
