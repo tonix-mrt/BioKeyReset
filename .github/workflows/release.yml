@@ -194,7 +194,7 @@ jobs:
 
       - name: Publish GitHub Release
         if: steps.ver.outputs.is_release == 'true'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
           name: VeriMark Manager ${{ steps.ver.outputs.tag }}
