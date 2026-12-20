@@ -1,0 +1,15 @@
+# VeriMark Manager
+
+Windows-Desktop-App (**C# / WPF, .NET 8, x64**, ohne externe NuGet-Abhängigkeiten) zur Diagnose, Verwaltung und zum sicheren Flash-Reset des **Kensington VeriMark IT Fingerprint Key** (`USB\VID_047D&PID_8054`, Treiberpaket `kensington-123`).
+
+## Features (v1.1.0)
+- **Fluent Dual Design**: Moderne Windows-11-Seitenleiste kombiniert mit klaren Einstellungs-Zeilen
+- **Theme-Umschalter**: Live-Wechsel zwischen **Hell**, **Dunkel** und **System** (dauerhaft gespeichert)
+- **Geräte- & Flash-Diagnose**: Reale Belegung aller Templates im Stick-Flash (`0x0044202C`) inkl. verwaister Einträge
+- **Windows Hello Verwaltung**: Registrierte Finger auflisten, einzeln löschen, Sensor testen (`WinBioIdentify`)
+- **Sicherer Datenbank-Reset**: Kompletter Flash-Reset über `OnEraseDatabase` (`0x00442028`) inkl. automatischem Readback & `WbioSrvc`-Steuerung
+- **Soft-Reset & Experten-Bereich**: Sensor-Neustart (`0x00440008`) sowie doppelt gesicherter Ownership-Reset (`0x00442040`)
+- **Diagnose-Protokoll**: Live-Ausgabe aller IOCTL-HEX-Antworten mit Kopieren & Leeren
+
+## Starten
+Starte `VeriMarkManager.exe` (fordert automatisch Administratorrechte per UAC an, da der Treiber direkten Zugriff nur für Administratoren erlaubt).
